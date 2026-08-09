@@ -12,6 +12,8 @@ game engine, and its editor.
 
 ## posts
 
+- 2026-08-06 - [Building a Custom Handheld](posts/2026-08-06_en.html) / [커스텀 핸드헬드 만들기](posts/2026-08-06_ko.html)
+
 ## links
 
 - [Project repo](https://github.com/suya10933/shh)

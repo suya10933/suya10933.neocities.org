@@ -1,25 +1,43 @@
 #!/bin/bash
 
-rm -rf public
-mkdir -p public
+set -Eeuo pipefail
 
-cp src/index.html public/index.html
-cp src/style.css public/style.css
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+SOURCE_DIR="$SCRIPT_DIR/src"
+PUBLIC_DIR="$SCRIPT_DIR/public"
 
-for project in src/projects/*; do
+command -v pandoc >/dev/null 2>&1 || {
+  echo "error: pandoc is required to build this site" >&2
+  exit 1
+}
+
+STAGING_DIR=$(mktemp -d "$SCRIPT_DIR/.build.XXXXXX")
+OUTPUT_DIR="$STAGING_DIR/public"
+trap 'rm -rf "$STAGING_DIR"' EXIT
+
+mkdir -p "$OUTPUT_DIR"
+
+cp "$SOURCE_DIR/index.html" "$OUTPUT_DIR/index.html"
+cp "$SOURCE_DIR/style.css" "$OUTPUT_DIR/style.css"
+
+for project in "$SOURCE_DIR"/projects/*; do
   [ -d "$project" ] || continue
 
   slug=$(basename "$project")
+  project_output="$OUTPUT_DIR/projects/$slug"
 
-  mkdir -p "public/projects/$slug"
-  mkdir -p "public/projects/$slug/posts"
+  mkdir -p "$project_output/posts"
 
-  cp "$project/style.css" "public/projects/$slug/style.css"
+  cp "$project/style.css" "$project_output/style.css"
+
+  if [ -d "$project/images" ]; then
+    cp -R "$project/images" "$project_output/images"
+  fi
 
   pandoc "$project/index.md" \
     --standalone \
     --template="$project/template.html" \
-    -o "public/projects/$slug/index.html"
+    -o "$project_output/index.html"
 
   for post in "$project"/posts/*.md; do
     [ -f "$post" ] || continue
@@ -29,6 +47,9 @@ for project in src/projects/*; do
     pandoc "$post" \
       --standalone \
       --template="$project/template.html" \
-      -o "public/projects/$slug/posts/$name.html"
+      -o "$project_output/posts/$name.html"
   done
 done
+
+rm -rf "$PUBLIC_DIR"
+mv "$OUTPUT_DIR" "$PUBLIC_DIR"
