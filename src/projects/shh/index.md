@@ -13,6 +13,7 @@ game engine, and its editor.
 ## posts
 
 - 2026-08-06 - [Building a Custom Handheld](posts/2026-08-06_en.html) / [커스텀 핸드헬드 만들기](posts/2026-08-06_ko.html)
+- 2026-11-29 - [Writing a driver and a firmward](posts/2026-11-29_en.html) / [드라이버와 펌웨어 작성](posts/2026-11-29_ko.html)
 
 ## links
 
